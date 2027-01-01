@@ -1,0 +1,46 @@
+# Opens the box: the cat is alive when the latest finished tests on main pass
+# for Dot, toolscore and relay. Commits only when its state changes.
+name: look inside the box
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: cat
+
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Look
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          state=alive
+          for repo in dot-context-engine toolscore relay; do
+            result=$(gh api "repos/$GITHUB_REPOSITORY_OWNER/$repo/actions/workflows/ci.yml/runs?branch=main&status=completed&per_page=1" \
+              --jq '.workflow_runs[0].conclusion // "none"') || result=none
+            echo "$repo: $result"
+            case "$result" in
+              success) ;;
+              failure | timed_out | startup_failure) state=dead; break ;;
+              *) state=unknown ;;
+            esac
+          done
+          echo "The cat is $state"
+          cp "art/cat-$state.svg" art/cat.svg
+          cp "art/cat-$state-phone.svg" art/cat-phone.svg
+      - name: Save if it changed
+        run: |
+          git add art/cat.svg art/cat-phone.svg
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "The cat changed state"
+          git push

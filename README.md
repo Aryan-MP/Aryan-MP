@@ -1,40 +1,49 @@
-### Aryan
+<picture>
+  <source media="(max-width: 600px)" srcset="art/hero-phone.svg">
+  <img src="art/hero.svg" width="100%" alt="I think inside the box. So did the cat. A black cat in round glasses looks out of a cardboard box marked “do not observe”, one eye open and one crossed out. I’m Aryan. I build AI agent systems, and test how they fail.">
+</picture>
 
-**I build AI agent systems, and test how they fail.**
+Until you look, every system is both working and broken. So I look: I build things, break them on purpose, and write down what happened.
 
-I'm drawn to the unglamorous half of software: the part that has to stay up at 3 a.m.
-I care about how systems behave under load, how they break, and how to make failure boring.
+<details>
+<summary><b>Open the box</b></summary>
+<br>
+<picture>
+  <source media="(max-width: 600px)" srcset="art/cat-phone.svg">
+  <img src="art/cat.svg" width="100%" alt="The cat, alive if the tests on Dot, toolscore and relay passed at the last look, and not doing well if one failed.">
+</picture>
 
----
+This one is real. [A small job](.github/workflows/cat.yml) checks the tests of the three projects below every six hours. If one fails, so does the cat.
 
-**What I've built**
+</details>
 
-- [**Dot**](https://github.com/Aryan-MP/dot-context-engine) carries a plan from one AI
-  coding tool to the next. Plan in Claude Code, open another tool, and it reads the same
-  plan from a small service on your own machine.
-- [**toolscore**](https://github.com/Aryan-MP/toolscore) gives an MCP server a grade. It
-  has a real model use the server's tools, then shows which ones the model mixes up.
-- [**relay**](https://github.com/Aryan-MP/relay) is a coding agent written from scratch to
-  learn how they work: the model loop, permissions, memory and sessions, with tests for the
-  ways each one breaks.
+## What’s in the boxes
 
-**Where I'm heading**
+<a href="https://github.com/Aryan-MP/dot-context-engine"><picture>
+  <source media="(max-width: 600px)" srcset="art/dot-phone.svg">
+  <img src="art/dot.svg" width="100%" alt="Dot: plan in one AI tool, build in another.">
+</picture></a>
 
-Cloud and system design. I'm still learning this part: I'm reading *Designing Data-Intensive
-Applications*, and next I'm building small versions of the real things and measuring where
-they give way.
+[**Dot**](https://github.com/Aryan-MP/dot-context-engine) is a small service on your own machine. One AI coding tool leaves a plan in it, and the next one picks the same plan up.
 
-**What I work with**
+<a href="https://github.com/Aryan-MP/toolscore"><picture>
+  <source media="(max-width: 600px)" srcset="art/toolscore-phone.svg">
+  <img src="art/toolscore.svg" width="100%" alt="toolscore: does the model pick the right tool? Opus 5.6 picked 28 of 28, Haiku 5.5 picked 24 of 28.">
+</picture></a>
 
-Python and TypeScript, the Model Context Protocol, SQLite, FastAPI, React and GitHub Actions.
+[**toolscore**](https://github.com/Aryan-MP/toolscore) grades an MCP server by letting a real model use it. The dots are two real runs on a server I described badly on purpose: the big model coped, the small one didn’t.
 
-**A few things I believe**
+<a href="https://github.com/Aryan-MP/relay"><picture>
+  <source media="(max-width: 600px)" srcset="art/relay-phone.svg">
+  <img src="art/relay.svg" width="100%" alt="relay: a coding agent, from scratch, that stays in its box. Reading link/hosts answers: path escapes project root.">
+</picture></a>
 
-- Reason from first principles. Most "best practices" are just someone else's context.
-- Boring, observable systems beat clever, opaque ones.
-- The interesting question is never *"does it work?"*. It's *"how does it fail?"*.
-- Write the decision down. Future-you is a stranger who doesn't return your calls.
+[**relay**](https://github.com/Aryan-MP/relay) is how I learned what’s inside a coding agent. Its first version could read files outside its folder without asking. [Here is everything that broke](https://github.com/Aryan-MP/relay#how-it-fails).
 
----
+## Still in superposition
 
-*The solution is usually inside the box.* · [Email](mailto:aryanmp2003@gmail.com)
+Cloud and system design. I’m reading *Designing Data-Intensive Applications* and building small versions of the real things, to find out where they give way.
+
+I work in Python and TypeScript, mostly with MCP, SQLite, FastAPI, React and GitHub Actions.
+
+Found a way to break something here? [Tell me how](mailto:aryanmp2003@gmail.com). No cats were harmed.
