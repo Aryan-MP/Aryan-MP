@@ -27,7 +27,7 @@ The cat is live. It’s well as long as the tests of all four projects pass, and
 <a href="https://github.com/Aryan-MP/relay">
 <picture>
   <source media="(max-width: 600px)" srcset="art/relay-phone.svg">
-  <img src="art/relay.svg" width="100%" alt="Relay: a coding agent written from scratch, and everything that broke. 8 bugs found by its own tests.">
+  <img src="art/relay.svg" width="100%" alt="Relay: a coding agent from scratch, built to survive crashes and bad commands. Survives kill -9 in the middle of a command.">
 </picture>
 </a>
 </p>
