@@ -91,7 +91,7 @@ def cover(state, phone):
 # ---------- the projects ----------
 BANNERS = {
     "ninelives": ("Nine Lives", ("Runs AI agent jobs that", "survive the death of their worker."), "195 workers killed, 0 jobs lost"),
-    "toolscore": ("toolscore", ("Checks whether a model", "picks the right tool."), "24 of 28 right, by the small model"),
+    "toolscore": ("toolscore", ("Finds the tools that AI models", "mix up, and what that costs."), "33 clean picks of 42, up from 18"),
     "relay": ("Relay", ("A coding agent written from scratch,", "and everything that broke."), "8 bugs found by its own tests"),
     "dot": ("Dot", ("Plan in one AI coding tool,", "build in another."), "No account, no key, no cloud"),
 }

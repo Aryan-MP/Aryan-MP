@@ -18,7 +18,7 @@ The cat is live. It’s well as long as the tests of all four projects pass, and
 <a href="https://github.com/Aryan-MP/toolscore">
 <picture>
   <source media="(max-width: 600px)" srcset="art/toolscore-phone.svg">
-  <img src="art/toolscore.svg" width="100%" alt="toolscore: checks whether a model picks the right tool. The small model made 24 right picks of 28.">
+  <img src="art/toolscore.svg" width="100%" alt="toolscore: finds the tools that AI models mix up, and what that costs. 33 clean picks of 42, up from 18.">
 </picture>
 </a>
 </p>

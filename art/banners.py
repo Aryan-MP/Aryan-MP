@@ -112,22 +112,23 @@ def ninelives(w, h, cx, cy, k, power=(0, 0, 1, 1, 1, 1, 1, 1, 1)):
     return finish(img, 1)
 
 
-def toolscore(w, h, cx, cy, k, shown=(1,) * 28):
-    """Twenty-eight picks: twenty-four lit, four not."""
+def toolscore(w, h, cx, cy, k, shown=(1,) * 42):
+    """Forty-two tasks: 18 clean picks before the fix, 33 after it, 9 still not clean."""
     x, y = grid(w, h)
     lime, green, deep = (0.74, 1.0, 0.16), (0.20, 0.62, 0.06), (0.010, 0.15, 0.065)
     back = place([(10, 50, 250, 130, deep, 0.42), (-60, 150, 230, 60, green, 0.22), (190, -80, 150, 90, (0.01, 0.20, 0.14), 0.22)], cx, cy, k)
     img = BASE + light(x, y, back)
-    for i in range(28):
-        bx, by = (i % 7 - 3) * 52, (i // 7 - 1.5) * 52
+    for i in range(42):
+        bx, by = (i % 7 - 3) * 41, (i // 7 - 2.5) * 41
         p = shown[i]
-        on = min(p, 1) if i < 24 else 0
-        own = place([(bx, by + 9, 15, 12, green, 1.5 * p), (bx, by + 13, 10, 6.5, lime, 1.9 * p)] if i < 24 else
-                    [(bx, by + 10, 13, 8, (0.60, 0.03, 0.015), 0.30 * p)], cx, cy, k)
+        on = min(p, 1) if i < 33 else 0
+        red = (0.60, 0.03, 0.015)
+        own = place([(bx, by + 7, 12, 9.5, green, 1.5 * p), (bx, by + 10, 8, 5.2, lime, 1.9 * p), (bx, by + 8, 10, 6.5, red, 0.30 * (1 - on))]
+                    if i < 33 else [(bx, by + 8, 10, 6.5, red, 0.30)], cx, cy, k)
         if on:
-            img += light(x, y, place([(bx, by + 10, 25, 20, green, 0.055 * p)], cx, cy, k))
-        r = 19 * k
-        img = glass(img, x, y, back + own, (cx + bx * k, cy + by * k, r, r, r), edge=17 * k, bend=5 * k, frost=3 * k,
+            img += light(x, y, place([(bx, by + 8, 20, 16, green, 0.055 * p)], cx, cy, k))
+        r = 15 * k
+        img = glass(img, x, y, back + own, (cx + bx * k, cy + by * k, r, r, r), edge=13.5 * k, bend=4 * k, frost=2.4 * k,
                     gain=0.6 + 0.4 * on, rim=1.5 - 0.5 * on, body=0.006 + 0.006 * on, shadow=0.3)
     return finish(img, 2)
 

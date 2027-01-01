@@ -38,9 +38,13 @@ def ninelives(t):
 
 
 def toolscore(t):
-    """The score is counted again, one pick at a time."""
-    return {"shown": [1 - ease(t, 0.8, 1.3) + ease(t, 1.6 + i * 0.13, 1.85 + i * 0.13)
-                      + 0.5 * (ease(t, 1.6 + i * 0.13, 1.8 + i * 0.13) - ease(t, 1.8 + i * 0.13, 2.3 + i * 0.13)) for i in range(28)]}
+    """Back to the old descriptions, then the picks that the new ones made clean light up one by one."""
+    def one(i):
+        if not 18 <= i < 33:
+            return 1
+        at = 2.2 + (i - 18) * 0.18
+        return 1 - ease(t, 0.8, 1.3) + ease(t, at, at + 0.25) + 0.5 * (ease(t, at, at + 0.2) - ease(t, at + 0.2, at + 0.7))
+    return {"shown": [one(i) for i in range(42)]}
 
 
 def relay(t):
