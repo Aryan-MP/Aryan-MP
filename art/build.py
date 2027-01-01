@@ -48,7 +48,7 @@ def text(x, y, size, words, fill, weight=400, track=0.0, anchor="start"):
     return f'<path fill="{fill}" d="{"".join(d)}"/>'
 
 
-def webp(im, q=86):
+def webp(im, q=93):
     b = io.BytesIO()
     im.save(b, "WEBP", quality=q, method=6)
     return "data:image/webp;base64," + base64.b64encode(b.getvalue()).decode()

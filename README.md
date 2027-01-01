@@ -49,6 +49,6 @@ The cat is live. It’s well as long as the tests of all four projects pass, and
 </a>
 </p>
 
-Now learning cloud and system design by building small versions of the real things. I work in Go, Python and TypeScript.
+Now learning cloud and system design by building small versions of the real things. I work in Python and TypeScript, and I’m learning Go.
 
 Found a way to break something here? [Tell me how](mailto:aryanmp2003@gmail.com).
