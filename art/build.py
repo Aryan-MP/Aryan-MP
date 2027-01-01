@@ -89,27 +89,28 @@ def cover(state, phone):
 
 
 # ---------- the projects ----------
-ROWS = {
-    "ninelives": ("Nine Lives", ("Runs AI agent jobs that survive", "the death of their worker."), "195", "workers killed, 0 jobs lost"),
-    "toolscore": ("toolscore", ("Checks whether a model picks", "the right tool."), "24/28", "right picks by the small model"),
-    "relay": ("Relay", ("A coding agent written from scratch,", "and everything that broke."), "8", "bugs found by its own tests"),
-    "dot": ("Dot", ("Plan in one AI coding tool,", "build in another."), "0", "accounts, keys or clouds needed"),
+BANNERS = {
+    "ninelives": ("Nine Lives", ("Runs AI agent jobs that", "survive the death of their worker."), "195 workers killed, 0 jobs lost"),
+    "toolscore": ("toolscore", ("Checks whether a model", "picks the right tool."), "24 of 28 right, by the small model"),
+    "relay": ("Relay", ("A coding agent written from scratch,", "and everything that broke."), "8 bugs found by its own tests"),
+    "dot": ("Dot", ("Plan in one AI coding tool,", "build in another."), "No account, no key, no cloud"),
 }
-THEMES = {"dark": ("#f0f3f6", "#9198a1", "#2f353d"), "light": ("#1f2328", "#59636e", "#d1d9e0")}
 
 
-def row(name, theme, phone):
-    title, lines, figure, caption = ROWS[name]
-    ink, soft, rule = THEMES[theme]
+def banner(name, phone):
+    title, lines, fact = BANNERS[name]
+    im = Image.open(RENDERS / "ban" / f"{name}-{'phone' if phone else 'wide'}.png")
+    w, h = im.width / 2, im.height / 2
+    x = 28 if phone else 44
+    soft = "#b9b9be"
     if phone:
-        w, h = 360, 142
-        body = (text(0, 42, 27, title, ink, 500, -0.022) + text(w, 42, 27, figure, ink, 400, -0.02, "end")
-                + text(0, 76, 16, lines[0], soft) + text(0, 98, 16, lines[1], soft) + text(0, 128, 14, caption, ink))
+        t = (text(x, 56, 33, title, WHITE, 500, -0.028) + text(x, 87, 16.5, lines[0], soft) + text(x, 110, 16.5, lines[1], soft)
+             + text(x, h - 26, 14.5, fact, WHITE, 450))
     else:
-        w, h = 846, 104
-        body = (text(0, 50, 30, title, ink, 500, -0.024) + text(262, 42, 16.5, lines[0], soft) + text(262, 66, 16.5, lines[1], soft)
-                + text(w, 50, 30, figure, ink, 400, -0.02, "end") + text(w, 78, 14, caption, soft, 400, 0, "end"))
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}"><path fill="{rule}" d="M0 0H{w}V1H0Z"/>{body}</svg>')
+        t = (text(x, 78, 36, title, WHITE, 500, -0.028) + text(x, 112, 16.5, lines[0], soft) + text(x, 135, 16.5, lines[1], soft)
+             + text(x, h - 40, 15, fact, WHITE, 450))
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w:g} {h:g}"><clipPath id="c"><rect width="{w:g}" height="{h:g}" rx="10"/></clipPath>'
+            f'<g clip-path="url(#c)"><image width="{w:g}" height="{h:g}" href="{webp(im, 88)}"/>{t}</g></svg>')
 
 
 OUT.mkdir(exist_ok=True)
@@ -117,6 +118,5 @@ for phone in (False, True):
     p = "-phone" if phone else ""
     for state in ("alive", "unknown", "dead"):
         (OUT / f"cover-{state}{p}.svg").write_text(cover(state, phone))
-    for name in ROWS:
-        for theme in THEMES:
-            (OUT / f"{name}-{theme}{p}.svg").write_text(row(name, theme, phone))
+    for name in BANNERS:
+        (OUT / f"{name}{p}.svg").write_text(banner(name, phone))
