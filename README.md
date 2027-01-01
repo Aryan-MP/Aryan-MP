@@ -1,32 +1,32 @@
 ### Aryan
 
-Developer drawn to the unglamorous half of software: the part that has to stay
-up at 3 a.m. I care about how systems behave under load, how they fail, and how
-to make failure boring. Working my way toward **SRE and systems architecture**.
+**I build AI agent systems, and test how they fail.**
 
-> Everyone says *think outside the box.*
-> I've found the solution is usually **inside** the box. Reason from first
-> principles, take the box apart, and see how it actually works.
+I'm drawn to the unglamorous half of software: the part that has to stay up at 3 a.m.
+I care about how systems behave under load, how they break, and how to make failure boring.
 
 ---
 
-**What I'm doing right now**
+**What I've built**
 
-- 🛠 Building [**Dot**](https://github.com/Aryan-MP/dot-context-engine), a local-first
-  shared memory layer for AI agents. SQLite + a vector index, a ranking engine, and a
-  forgetting curve, all running as a quiet background daemon.
-- 📖 Working through **Designing Data-Intensive Applications** (Kleppmann): replication,
-  partitioning, consistency, and the tradeoffs nobody warns you about up front.
-- 🧭 Going deep on distributed systems, observability, and the discipline of reliability.
+- [**Dot**](https://github.com/Aryan-MP/dot-context-engine) carries a plan from one AI
+  coding tool to the next. Plan in Claude Code, open another tool, and it reads the same
+  plan from a small service on your own machine.
+- [**toolscore**](https://github.com/Aryan-MP/toolscore) gives an MCP server a grade. It
+  has a real model use the server's tools, then shows which ones the model mixes up.
+- [**relay**](https://github.com/Aryan-MP/relay) is a coding agent written from scratch to
+  learn how they work: the model loop, permissions, memory and sessions, with tests for the
+  ways each one breaks.
 
-**What I reach for**
+**Where I'm heading**
 
-```
-Languages    Python · TypeScript · C / C++
-Systems      Linux · Docker · Kubernetes · Terraform
-Cloud        AWS · Azure · GCP
-Workflow     Git · GitHub Actions · a healthy fear of untested deploys
-```
+Cloud and system design. I'm still learning this part: I'm reading *Designing Data-Intensive
+Applications*, and next I'm building small versions of the real things and measuring where
+they give way.
+
+**What I work with**
+
+Python and TypeScript, the Model Context Protocol, SQLite, FastAPI, React and GitHub Actions.
 
 **A few things I believe**
 
@@ -37,9 +37,4 @@ Workflow     Git · GitHub Actions · a healthy fear of untested deploys
 
 ---
 
-<p align="center"><i>The solution is usually inside the box.</i></p>
-
-<p align="center">
-  <a href="https://github.com/Aryan-MP/dot-context-engine">Dot</a> ·
-  <a href="mailto:aryanmp2003@gmail.com">Email</a>
-</p>
+*The solution is usually inside the box.* · [Email](mailto:aryanmp2003@gmail.com)
