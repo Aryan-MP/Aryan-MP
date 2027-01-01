@@ -97,26 +97,30 @@ BANNERS = {
 }
 
 
-def banner(name, phone):
+def words(name, phone, h):
+    """The text of a banner."""
     title, lines, fact = BANNERS[name]
-    im = Image.open(RENDERS / "ban" / f"{name}-{'phone' if phone else 'wide'}.png")
-    w, h = im.width / 2, im.height / 2
     x = 28 if phone else 44
     soft = "#b9b9be"
     if phone:
-        t = (text(x, 56, 33, title, WHITE, 500, -0.028) + text(x, 87, 16.5, lines[0], soft) + text(x, 110, 16.5, lines[1], soft)
-             + text(x, h - 26, 14.5, fact, WHITE, 450))
-    else:
-        t = (text(x, 78, 36, title, WHITE, 500, -0.028) + text(x, 112, 16.5, lines[0], soft) + text(x, 135, 16.5, lines[1], soft)
-             + text(x, h - 40, 15, fact, WHITE, 450))
+        return (text(x, 56, 33, title, WHITE, 500, -0.028) + text(x, 87, 16.5, lines[0], soft) + text(x, 110, 16.5, lines[1], soft)
+                + text(x, h - 26, 14.5, fact, WHITE, 450))
+    return (text(x, 78, 36, title, WHITE, 500, -0.028) + text(x, 112, 16.5, lines[0], soft) + text(x, 135, 16.5, lines[1], soft)
+            + text(x, h - 40, 15, fact, WHITE, 450))
+
+
+def banner(name, phone):
+    im = Image.open(RENDERS / "ban" / f"{name}-{'phone' if phone else 'wide'}.png")
+    w, h = im.width / 2, im.height / 2
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w:g} {h:g}"><clipPath id="c"><rect width="{w:g}" height="{h:g}" rx="10"/></clipPath>'
-            f'<g clip-path="url(#c)"><image width="{w:g}" height="{h:g}" href="{webp(im, 88)}"/>{t}</g></svg>')
+            f'<g clip-path="url(#c)"><image width="{w:g}" height="{h:g}" href="{webp(im, 88)}"/>{words(name, phone, h)}</g></svg>')
 
 
-OUT.mkdir(exist_ok=True)
-for phone in (False, True):
-    p = "-phone" if phone else ""
-    for state in ("alive", "unknown", "dead"):
-        (OUT / f"cover-{state}{p}.svg").write_text(cover(state, phone))
-    for name in BANNERS:
-        (OUT / f"{name}{p}.svg").write_text(banner(name, phone))
+if __name__ == "__main__":
+    OUT.mkdir(exist_ok=True)
+    for phone in (False, True):
+        p = "-phone" if phone else ""
+        for state in ("alive", "unknown", "dead"):
+            (OUT / f"cover-{state}{p}.svg").write_text(cover(state, phone))
+        for name in BANNERS:
+            (OUT / f"{name}{p}.svg").write_text(banner(name, phone))

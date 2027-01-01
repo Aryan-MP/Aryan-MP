@@ -2,6 +2,8 @@
 
     python banners.py <output folder>
 
+Each banner function also takes the state of its lights, which motion.py changes over time.
+
 Everything behind the glass is a sum of soft lights with a formula, so the glass can
 bend it exactly instead of smearing a picture.
 """
@@ -38,7 +40,18 @@ def rounded(x, y, cx, cy, hw, hh, r):
     return d, nx, ny
 
 
-def glass(img, x, y, blobs, shape, edge=16, bend=26, frost=14, tint=(1, 1, 1), gain=1.0, body=0.012, rim=0.9, shadow=0.35):
+def glass(img, x, y, blobs, shape, **look):
+    """Lays one piece of glass on the picture; only the part around it is computed."""
+    cx, cy, hw, hh, _ = shape
+    x0, x1 = (int(np.clip((cx + s * (hw + 90)) * S, 0, x.shape[1])) for s in (-1, 1))
+    y0, y1 = (int(np.clip((cy + s * (hh + 90)) * S, 0, x.shape[0])) for s in (-1, 1))
+    part = np.s_[y0:y1, x0:x1]
+    img = img.copy()
+    img[part] = pane(img[part], x[part], y[part], blobs, shape, **look)
+    return img
+
+
+def pane(img, x, y, blobs, shape, edge=16, bend=26, frost=14, tint=(1, 1, 1), gain=1.0, body=0.012, rim=0.9, shadow=0.35):
     d, nx, ny = rounded(x, y, *shape)
     # a soft shadow under the glass
     ds, _, _ = rounded(x, y - 10, *shape)
@@ -80,25 +93,26 @@ def place(blobs, cx, cy, k):
     return [(cx + a * k, cy + b * k, c * k, d * k, rgb, s) for a, b, c, d, rgb, s in blobs]
 
 
-def ninelives(w, h, cx, cy, k):
+def ninelives(w, h, cx, cy, k, power=(0, 0, 1, 1, 1, 1, 1, 1, 1)):
     """Nine lights behind nine glass tubes. Two are out, the rest carry on."""
     x, y = grid(w, h)
     gold, orange, ember = (1.0, 0.66, 0.22), (1.0, 0.27, 0.045), (0.42, 0.030, 0.012)
     back = place([(40, 60, 250, 120, ember, 0.34), (60, 150, 250, 62, orange, 0.34), (190, -90, 150, 90, ember, 0.14)], cx, cy, k)
     img = BASE + light(x, y, back)
     for i in range(9):
-        on = i not in (0, 1)
+        p = power[i]
+        on = min(p, 1)
         tx = (i - 4) * 43
         rise = 46 - 9 * abs(i - 5)
-        own = place([(tx, 62 - rise, 17, 66, orange, 2.1), (tx, 84 - rise * 0.6, 11, 34, gold, 2.5)] if on else [], cx, cy, k)
+        own = place([(tx, 62 - rise, 17, 66, orange, 2.1 * p), (tx, 84 - rise * 0.6, 11, 34, gold, 2.5 * p)] if p > 0 else [], cx, cy, k)
         img = glass(img, x, y, back + own, (cx + tx * k, cy, 17.5 * k, 92 * k, 17.5 * k), edge=15 * k, bend=9 * k, frost=7 * k,
-                    gain=1.0 if on else 0.55, body=0.010 if on else 0.006, rim=1.0 if on else 1.3)
-        if on:
-            img += light(x, y, place([(tx, 96, 24, 14, orange, 0.30)], cx, cy, k))
+                    gain=0.55 + 0.45 * on, body=0.006 + 0.004 * on, rim=1.3 - 0.3 * on)
+        if p > 0:
+            img += light(x, y, place([(tx, 96, 24, 14, orange, 0.30 * p)], cx, cy, k))
     return finish(img, 1)
 
 
-def toolscore(w, h, cx, cy, k):
+def toolscore(w, h, cx, cy, k, shown=(1,) * 28):
     """Twenty-eight picks: twenty-four lit, four not."""
     x, y = grid(w, h)
     lime, green, deep = (0.74, 1.0, 0.16), (0.20, 0.62, 0.06), (0.010, 0.15, 0.065)
@@ -106,47 +120,51 @@ def toolscore(w, h, cx, cy, k):
     img = BASE + light(x, y, back)
     for i in range(28):
         bx, by = (i % 7 - 3) * 52, (i // 7 - 1.5) * 52
-        on = i < 24
-        own = place([(bx, by + 9, 15, 12, green, 1.5), (bx, by + 13, 10, 6.5, lime, 1.9)] if on else
-                    [(bx, by + 10, 13, 8, (0.60, 0.03, 0.015), 0.30)], cx, cy, k)
-        img += light(x, y, place([(bx, by + 10, 25, 20, green, 0.055)], cx, cy, k)) if on else 0
+        p = shown[i]
+        on = min(p, 1) if i < 24 else 0
+        own = place([(bx, by + 9, 15, 12, green, 1.5 * p), (bx, by + 13, 10, 6.5, lime, 1.9 * p)] if i < 24 else
+                    [(bx, by + 10, 13, 8, (0.60, 0.03, 0.015), 0.30 * p)], cx, cy, k)
+        if on:
+            img += light(x, y, place([(bx, by + 10, 25, 20, green, 0.055 * p)], cx, cy, k))
         r = 19 * k
         img = glass(img, x, y, back + own, (cx + bx * k, cy + by * k, r, r, r), edge=17 * k, bend=5 * k, frost=3 * k,
-                    gain=1.0 if on else 0.6, rim=1.0 if on else 1.5, body=0.012 if on else 0.006, shadow=0.3)
+                    gain=0.6 + 0.4 * on, rim=1.5 - 0.5 * on, body=0.006 + 0.006 * on, shadow=0.3)
     return finish(img, 2)
 
 
-def relay(w, h, cx, cy, k):
+def relay(w, h, cx, cy, k, at=(23, 15)):
     """A bright thing in a glass box. It lights the walls and doesn't get out."""
     x, y = grid(w, h)
     ice, blue, navy = (0.66, 0.90, 1.0), (0.06, 0.30, 1.0), (0.008, 0.045, 0.24)
     back = place([(20, 40, 260, 130, navy, 0.50), (-20, 150, 250, 60, (0.01, 0.13, 0.46), 0.42), (200, -90, 150, 90, (0.02, 0.06, 0.30), 0.25)], cx, cy, k)
     img = BASE + light(x, y, back)
-    own = place([(18, 12, 88, 74, blue, 0.50), (22, 14, 40, 40, (0.16, 0.50, 1.0), 1.0), (23, 15, 19, 19, ice, 4.2)], cx, cy, k)
+    lx, ly = at
+    own = place([(lx * 0.8, ly * 0.8, 88, 74, blue, 0.50), (lx * 0.96, ly * 0.94, 40, 40, (0.16, 0.50, 1.0), 1.0), (lx, ly, 19, 19, ice, 4.2)], cx, cy, k)
     img = glass(img, x, y, back, (cx, cy, 128 * k, 104 * k, 34 * k), edge=30 * k, bend=18 * k, frost=26 * k, body=0.010, rim=0.8)
     img = glass(img, x, y, back + own, (cx, cy, 104 * k, 82 * k, 24 * k), edge=26 * k, bend=20 * k, frost=3 * k, body=0.006, rim=1.1, shadow=0.15)
     return finish(img, 3)
 
 
-def dot(w, h, cx, cy, k):
+def dot(w, h, cx, cy, k, gap=58):
     """Two tools, and the one plan they share where they overlap."""
     x, y = grid(w, h)
     rose, coral, wine = (1.0, 0.72, 0.56), (1.0, 0.16, 0.075), (0.24, 0.012, 0.030)
     back = place([(0, 40, 250, 130, wine, 0.42), (30, 150, 250, 60, (0.62, 0.060, 0.035), 0.40), (190, -90, 150, 90, (0.22, 0.02, 0.06), 0.22)], cx, cy, k)
     img = BASE + light(x, y, back)
-    core = place([(0, 22, 34, 62, coral, 1.7), (0, 36, 20, 34, rose, 2.3)], cx, cy, k)
-    spill = place([(0, 24, 92, 74, coral, 0.20)], cx, cy, k)
+    share = np.clip((92 - gap) / (92 - 58), 0, 1)          # how much of the plan they share
+    core = place([(0, 22, 34, 62, coral, 1.7 * share), (0, 36, 20, 34, rose, 2.3 * share)], cx, cy, k)
+    spill = place([(0, 24, 92, 74, coral, 0.20 * share)], cx, cy, k)
     r = 92 * k
     for side in (-1, 1):
-        img = glass(img, x, y, back + spill, (cx + side * 58 * k, cy, r, r, r), edge=40 * k, bend=26 * k, frost=18 * k, body=0.012, rim=1.0, shadow=0.25)
+        img = glass(img, x, y, back + spill, (cx + side * gap * k, cy, r, r, r), edge=40 * k, bend=26 * k, frost=18 * k, body=0.012, rim=1.0, shadow=0.25)
     # the lens where both discs overlap
-    d = np.maximum(*(np.hypot(x - cx - s * 58 * k, y - cy) - r for s in (-1, 1)))
+    d = np.maximum(*(np.hypot(x - cx - s * gap * k, y - cy) - r for s in (-1, 1)))
     a = np.clip(0.5 - d * S, 0, 1)[..., None]
     t = np.clip(1 + d / (26 * k), 0, 1) ** 2.2
     px = x - np.sign(x - cx) * t * 22 * k
     lens = light(px, y, back + core, 2) + 0.01
     lens += (np.exp(-((d + 0.9) / 0.8) ** 2) * 0.55 * np.clip(1.1 - (y - cy + r) / (2 * r), 0.15, 1))[..., None]
-    img = img * (1 - a) + lens * a + light(x, y, place([(0, 6, 70, 90, coral, 0.10)], cx, cy, k)) * (1 - a)
+    img = img * (1 - a) + lens * a + light(x, y, place([(0, 6, 70, 90, coral, 0.10 * share)], cx, cy, k)) * (1 - a)
     return finish(img, 4)
 
 
@@ -155,3 +173,4 @@ if __name__ == "__main__":
     for f in (ninelives, toolscore, relay, dot):
         f(846, 280, 614, 140, 0.98).save(out / f"{f.__name__}-wide.png")
         f(360, 400, 180, 236, 0.80).save(out / f"{f.__name__}-phone.png")
+        f(640, 320, 472, 160, 0.74).save(out / f"{f.__name__}-social.png")
